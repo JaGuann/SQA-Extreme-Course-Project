@@ -4,7 +4,7 @@ class Backend:
         self._user_accounts = user_accounts if user_accounts is not None else[]
         self._available_games = available_games if available_games is not None else[]
         self._games_collection = games_collection if games_collection is not None else[]
-        self._data_dir = "Backend/Test/data"
+        self._data_dir = "SQA-Extreme-Course-Project/Backend/Test/data"
 
     # Merge daily transaction files into merged_transaction.txt
     def merge_daily_transactions(self):
@@ -30,14 +30,14 @@ class Backend:
                             # Skip any daily file that is not present
                             continue
                         # Write final end-of-session transaction line
-                       out_f.write("00 \n")
+                  out_f.write("00 \n")
                   return True
         except Exception as e:
                 print(f"ERROR! Failed to merge daily transactions: {e}")
                 return False
 
 
-    # Reads current_accounts.txt avaliablegames.txt and gamecollection into memory lists
+    # Reads current_accounts.txt availablegames.txt and gamecollection into memory lists
     def read_old_files(self):
         self._user_accounts.clear()
         self._available_games.clear()
@@ -53,11 +53,12 @@ class Backend:
                     acc_type = line[16:18].strip()
                     credit = float(line[19:28].strip())
                     # Pass in type username and credit to match Account.__init__
-                    self._user_accounts.append(Account(username, acc_type, credit))
+                    self._user_accounts.append(Account(acc_type, username, credit))
 
-            # avaliablegames.txt
-            with open(f"{self._data_dir}/avaliablegames.txt", "r") as f:
+            # availablegames.txt
+            with open(f"{self._data_dir}/availablegames.txt", "r") as f:
                for line in f:
+                    line = line.rstrip("\n")
                     if line.startswith("END") or not line.strip():
                          break
                     self._available_games.append(line)
@@ -65,9 +66,10 @@ class Backend:
             # gamescollection.txt
             with open(f"{self._data_dir}/gamescollection.txt", "r") as f:
                for line in f:
+                    line = line.rstrip("\n")
                     if line.startswith("END") or not line.strip():
                          break
-                    self._available_games.append(line)
+                    self._games_collection.append(line)
                 
             return True
         except Exception as e:
@@ -120,7 +122,7 @@ class Backend:
                          game_name = line[3:28].strip()
                          seller = line[29:44].strip()
                          price = float(line[45:51].strip())
-                        # format for selling avaliable game
+                        # format for selling available game
                          entry = f"{game_name:<25}  {seller:<15}  {price:06.2f}"
                          self._available_games.append(entry)
 
@@ -133,7 +135,7 @@ class Backend:
                          buyer_acc = self._find_account(buyer)
                          seller_acc = self._find_account(seller)
 
-                         # find price of game from avaliable games
+                         # find price of game from available games
                          price = 0.0
                          for game_line in self._available_games:
                               if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
@@ -158,7 +160,7 @@ class Backend:
 
                          if buyer_acc and seller_acc:
                             seller_acc._credit -= credit
-                            buyer_acc._credit = min(999999.00, seller_acc._credit + credit)      
+                            buyer_acc._credit = min(999999.00, buyer_acc._credit + credit)      
                          else:
                               print(f"ERROR: invalid buyer/seller in refund {line}")                   
 
@@ -190,14 +192,14 @@ class Backend:
                     f.write(f"{acc._username:<15} {acc._type:<2} {acc._credit:09.2f}\n")
                   f.write("END\n")
 
-             # write avaliable games
-             with open(f"{self._data_dir}/avaliablegames.txt", "w") as f: 
+             # write available games
+             with open(f"{self._data_dir}/availablegames.txt", "w") as f: 
                   for game_line in self._available_games:
                        f.write(f"{game_line}\n")
                   f.write("END\n")
 
              # write game collection
-             with open(f"{self._data_dir}/gamecollection", "w") as f:
+             with open(f"{self._data_dir}/gamescollection.txt", "w") as f:
                   for col_line in self._games_collection:
                        f.write(f"{col_line}\n")
                   f.write("END\n")
@@ -225,7 +227,7 @@ class Backend:
                   seller = transaction[19:34].strip()
                   amount = float(transaction[35:44].strip())
 
-        seller_acc = self._find_account(seller)
+             seller_acc = self._find_account(seller)
 
         if seller_acc and (seller_acc._credit - amount) < 0:
              print(f"ERROR: Negative balance prevented for seller {seller} on refund")
