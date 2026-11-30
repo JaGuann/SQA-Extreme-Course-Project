@@ -72,15 +72,139 @@ class Backend:
             return True
         except Exception as e:
             print(f"ERROR! Fatal error reading : {e}")
-    
+
+    # Helper method to find account object in txt file by username
+    def _find_account(self, username):
+        for acc in self._user_accounts:
+              if acc._username == username:
+                   return acc
+        return None
+
+    # Applies all transactions from merged_transactions.txt to in-memory lines
     def apply_transactions(self):
-        return
+          try:
+             with open(f"{self._data_dir}/merged_transactions.txt", "r") as f:
+                for line in f:
+                    line = line.rstrip("\n")
+                    if not line.strip():
+                         continue
+                    code = line[0:2]
+
+                    # End of session - 00
+                    if code == "00":
+                         break
+
+                    # Create - 01
+                    if code == "01":
+                         username = line[3:18].strip()
+                         acc_type = line[19:21].strip()
+                         credit = float(line[22:31].strip())
+                         if self.check_unique_usernames(username):
+                              self._user_accounts.append(Account(acc_type, username, credit))
+
+                    # Delete - 02
+                    elif code == "02":
+                         username = line[3:18].strip()
+                         acc = self._find_account(username)
+                         if acc:
+                              self._user_accounts.remove(acc)
+                         else:  
+                              print(f"ERROR: Account {username} not found for deletion.")
+
+                    # Sell - 03
+                    elif code == "03":
+                         game_name = line[3:28].strip()
+                         seller = line[29:44].strip()
+                         price = float(line[45:51].strip())
+                        # format for selling avaliable game
+                         entry = f"{game_name:<25}  {seller:<15}  {price:06.2f}"
+                         self._available_games.append(entry)
+
+                    # Buy - 04
+                    elif code == "04":
+                        game_name = line[3:28].strip()
+                        seller = line[29:44].strip()
+                        buyer = line[45:60].strip()
+
+                    buyer_acc = self._find_account(buyer)
+                    seller_acc = self._find_account(seller)
+
+                    # find price of game from avaliable games
+                    price = 0.0
+                    for game_line in self._available_games:
+                         if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
+                              price = float(game_line[43:49].strip())
+                              break
+                    if buyer_acc and seller_acc:
+                         buyer_acc._credit -= price
+                         seller_acc._credit = min(999999.00, seller_acc._credit + price)
+
+                         # Format
+                         col_entry = f"{game_name:<25}  {buyer:<15}"
+                         self._games_collection.append(col_entry)
+
+                    # Refund - 05
+                    elif code == "05":
+                         buyer = line[3:18].strip()
+                         seller = line[19:34].strip()
+                         credit = float(line[35:44].strip())
+
+                         buyer_acc = self._find_account(buyer)
+                         seller_acc = self._find_account(seller)
+
+                         if buyer_acc and seller_acc:
+                            buyer_acc._credit -= price
+                            seller_acc._credit = min(999999.00, buyer_acc._credit + price)      
+                         else:
+                              print(f"ERROR: invalid buyer/seller in refund {line}")                   
+
+                    # Add credit - 06
+                    elif code == "06":
+                         username = line[3:18].strip()
+                         credit = float(line[22:31].strip())
+                         acc = self._find_account(username)
+                         if acc:
+                              acc._credit = min(999999.00 acc._credit + credit)
+                         else:
+                              print(f"ERROR: Account {username} not found for add-credit")
+        return True
+          except FileNotFoundError:
+             print(f"ERROR! {self._data_dir}/merged_transaction.txt not found")
+             return False
+        except Exception as e:
+            print(f"ERROR! Failed applying transaction: {e}") 
+            return False
+        
 
 
     # Writes updated accounts, available games, and collections
     def write_out_files(self):
-        return
-    
+        try: 
+             # Write current user accounts
+             with open(f"{self._data_dir}/currentaccouunts.txt", "w") as f:
+                  for acc in self._user_accounts:
+                    f.write(f"{acc._username:<15} {acc._type:<2} {acc._credit:09.2f}\n")
+                  f.write("END\n")
+
+             # write avaliable games
+             with open(f"{self._data_dir}/avaliablegames.txt", "w") as f: 
+                  for game_line in self._available_games:
+                       f.write(f"{game_line}\n")
+                  f.write("END\n")
+
+             # write game collection
+             with open(f"{self._data_dir}/gamecollection", "w") as f:
+                  for col_line in self._games_collection:
+                       f.write(f"{col_line}\n")
+                  f.write("END\n")
+
+        return True
+    except Exception as e:
+     print(f"ERROR! Failed writing output files: {e}")
+     return False
+
+
+    # Returns True if applying transaction would cause negative balance otherwise it is false
     def check_negative_balances(self, transaction):
         return
     
