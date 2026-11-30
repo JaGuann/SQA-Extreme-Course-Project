@@ -1,4 +1,4 @@
-from account import Account
+from Account import Account
 class Backend:
     def __init__(self, user_accounts=None, available_games=None, games_collection=None):
         self._user_accounts = user_accounts if user_accounts is not None else[]
@@ -57,17 +57,17 @@ class Backend:
 
             # avaliablegames.txt
             with open(f"{self._data_dir}/avaliablegames.txt", "r") as f:
-                for line in f:
+               for line in f:
                     if line.startswith("END") or not line.strip():
-                        break
-                self._available_games.append(line)
+                         break
+                    self._available_games.append(line)
 
             # gamescollection.txt
             with open(f"{self._data_dir}/gamescollection.txt", "r") as f:
-                for line in f:
+               for line in f:
                     if line.startswith("END") or not line.strip():
-                        break
-                self._available_games.append(line)
+                         break
+                    self._available_games.append(line)
                 
             return True
         except Exception as e:
@@ -157,8 +157,8 @@ class Backend:
                          seller_acc = self._find_account(seller)
 
                          if buyer_acc and seller_acc:
-                            buyer_acc._credit -= credit
-                            seller_acc._credit = min(999999.00, buyer_acc._credit + credit)      
+                            seller_acc._credit -= credit
+                            buyer_acc._credit = min(999999.00, seller_acc._credit + credit)      
                          else:
                               print(f"ERROR: invalid buyer/seller in refund {line}")                   
 
@@ -185,7 +185,7 @@ class Backend:
     def write_out_files(self):
         try: 
              # Write current user accounts
-             with open(f"{self._data_dir}/currentaccouunts.txt", "w") as f:
+             with open(f"{self._data_dir}/currentaccounts.txt", "w") as f:
                   for acc in self._user_accounts:
                     f.write(f"{acc._username:<15} {acc._type:<2} {acc._credit:09.2f}\n")
                   f.write("END\n")
@@ -220,10 +220,10 @@ class Backend:
         if code == "05":
              if len(parts) >= 4:
                   seller = parts[2]
-                  amount = float[parts[3]]
-        else:
-             seller = transaction[19:34].strip()
-             amount = float(transaction[35:44].strip())
+                  amount = float(parts[3])
+             else:
+                  seller = transaction[19:34].strip()
+                  amount = float(transaction[35:44].strip())
 
         seller_acc = self._find_account(seller)
 
