@@ -15,7 +15,7 @@ class Backend:
         ]
         merged_file = f"{self._data_dir}/merged_transactions.txt"
 
-        try :
+        try:
              with open(merged_file, "w") as out_f:
                   for filepath in daily_files:
                        try:
@@ -94,6 +94,10 @@ class Backend:
                     if code == "00":
                          break
 
+                    # Transaction will reject if it would cause negative balance
+                    if self.check_negative_balances(line):
+                         continue
+
                     # Create - 01
                     if code == "01":
                          username = line[3:18].strip()
@@ -122,26 +126,26 @@ class Backend:
 
                     # Buy - 04
                     elif code == "04":
-                        game_name = line[3:28].strip()
-                        seller = line[29:44].strip()
-                        buyer = line[45:60].strip()
+                         game_name = line[3:28].strip()
+                         seller = line[29:44].strip()
+                         buyer = line[45:60].strip()
 
-                    buyer_acc = self._find_account(buyer)
-                    seller_acc = self._find_account(seller)
+                         buyer_acc = self._find_account(buyer)
+                         seller_acc = self._find_account(seller)
 
-                    # find price of game from avaliable games
-                    price = 0.0
-                    for game_line in self._available_games:
-                         if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
-                              price = float(game_line[43:49].strip())
-                              break
-                    if buyer_acc and seller_acc:
-                         buyer_acc._credit -= price
-                         seller_acc._credit = min(999999.00, seller_acc._credit + price)
+                         # find price of game from avaliable games
+                         price = 0.0
+                         for game_line in self._available_games:
+                              if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
+                                   price = float(game_line[43:49].strip())
+                                   break
+                         if buyer_acc and seller_acc:
+                              buyer_acc._credit -= price
+                              seller_acc._credit = min(999999.00, seller_acc._credit + price)
 
-                         # Format
-                         col_entry = f"{game_name:<25}  {buyer:<15}"
-                         self._games_collection.append(col_entry)
+                              # Format
+                              col_entry = f"{game_name:<25}  {buyer:<15}"
+                              self._games_collection.append(col_entry)
 
                     # Refund - 05
                     elif code == "05":
@@ -153,8 +157,8 @@ class Backend:
                          seller_acc = self._find_account(seller)
 
                          if buyer_acc and seller_acc:
-                            buyer_acc._credit -= price
-                            seller_acc._credit = min(999999.00, buyer_acc._credit + price)      
+                            buyer_acc._credit -= credit
+                            seller_acc._credit = min(999999.00, buyer_acc._credit + credit)      
                          else:
                               print(f"ERROR: invalid buyer/seller in refund {line}")                   
 
@@ -164,16 +168,16 @@ class Backend:
                          credit = float(line[22:31].strip())
                          acc = self._find_account(username)
                          if acc:
-                              acc._credit = min(999999.00 acc._credit + credit)
+                              acc._credit = min(999999.00, acc._credit + credit)
                          else:
                               print(f"ERROR: Account {username} not found for add-credit")
-        return True
+             return True
           except FileNotFoundError:
-             print(f"ERROR! {self._data_dir}/merged_transaction.txt not found")
-             return False
-        except Exception as e:
-            print(f"ERROR! Failed applying transaction: {e}") 
-            return False
+               print(f"ERROR! {self._data_dir}/merged_transaction.txt not found")
+               return False
+          except Exception as e:
+               print(f"ERROR! Failed applying transaction: {e}") 
+               return False
         
 
 
@@ -198,15 +202,58 @@ class Backend:
                        f.write(f"{col_line}\n")
                   f.write("END\n")
 
-        return True
-    except Exception as e:
-     print(f"ERROR! Failed writing output files: {e}")
-     return False
+             return True
+        except Exception as e:
+          print(f"ERROR! Failed writing output files: {e}")
+          return False
 
 
     # Returns True if applying transaction would cause negative balance otherwise it is false
     def check_negative_balances(self, transaction):
-        return
+        parts = transaction.split()
+        if not parts:
+             return False
+
+        code = parts[0]
+
+        # 05 - Seller lose credit
+        if code == "05":
+             if len(parts) >= 4:
+                  seller = parts[2]
+                  amount = float[parts[3]]
+        else:
+             seller = transaction[19:34].strip()
+             amount = float(transaction[35:44].strip())
+
+        seller_acc = self._find_account(seller)
+
+        if seller_acc and (seller_acc._credit - amount) < 0:
+             print(f"ERROR: Negative balance prevented for seller {seller} on refund")
+             return True
+
+        # 04 - buyer loses game price
+
+        elif code == "04":
+             if len(parts) >= 4:
+                  game_name = parts[1]
+                  seller = parts[2]
+                  buyer = parts[3]
+             else:
+                  game_name = transaction[3:28].strip()
+                  seller = transaction[29:44].strip()
+                  buyer = transaction[45:60].strip()
+             buyer_acc = self._find_account(buyer)
+             price = 0.0
+             for game_line in self._available_games:
+                  if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
+                       price = float(game_line[43:49].strip())
+                       break
+             
+             if buyer_acc and (buyer_acc._credit - price) < 0:
+                  print(f"ERROR: Negative balance prevented for buyer {buyer} on purchase")
+                  return True
+          
+        return False
     
     def check_unique_usernames(self, username):
         # checks if new username is unique among account that exist. Shows error if not
