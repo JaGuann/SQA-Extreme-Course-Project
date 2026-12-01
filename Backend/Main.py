@@ -40,14 +40,14 @@ if __name__ == "__main__":
         if backend.check_unique_usernames(unique_user):
             print(f"Success! {unique_user} is avaliable.")
 
-        print(f"Test for duplicate uesrname {unique_user}:")
-        backend.check_unique_usernames({unique_user})
+        print(f"Test for duplicate uesrname ('fulluser'):")
+        backend.check_unique_usernames("fulluser")
 
         # Testing check_negative_balances: 3
         valid_refund = "05        fulluser        seller01      1.00"
         invalid_refund = "05        fulluser        seller01      99.00"
-        print(f"\nValid refund: $1.00 from seller | causes negative balance {valid_refund}")
-        print(f"Invalid refund: $99.00 from seller | causes negative balance {invalid_refund}")
+        print(f"\nValid refund: ($1.00 from seller01) causes negative balance {backend.check_negative_balances(valid_refund)}")
+        print(f"Invalid refund: ($99.00 from seller01) causes negative balance {backend.check_negative_balances(invalid_refund)}")
 
 
         # Testing merge_transaction_files: 4

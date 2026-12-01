@@ -30,7 +30,7 @@ class Backend:
                             # Skip any daily file that is not present
                             continue
                         # Write final end-of-session transaction line
-                  out_f.write("00 \n")
+                  out_f.write(f"{'00':<31}\n")
                   return True
         except Exception as e:
                 print(f"ERROR! Failed to merge daily transactions: {e}")
@@ -74,6 +74,7 @@ class Backend:
             return True
         except Exception as e:
             print(f"ERROR! Fatal error reading : {e}")
+            return False
 
     # Helper method to find account object in txt file by username
     def _find_account(self, username):
@@ -123,7 +124,7 @@ class Backend:
                          seller = line[29:44].strip()
                          price = float(line[45:51].strip())
                         # format for selling available game
-                         entry = f"{game_name:<25}  {seller:<15}  {price:06.2f}"
+                         entry = f"{game_name:<25}  {seller:<15} {price:06.2f}"
                          self._available_games.append(entry)
 
                     # Buy - 04
@@ -229,9 +230,9 @@ class Backend:
 
              seller_acc = self._find_account(seller)
 
-        if seller_acc and (seller_acc._credit - amount) < 0:
-             print(f"ERROR: Negative balance prevented for seller {seller} on refund")
-             return True
+             if seller_acc and (seller_acc._credit - amount) < 0:
+               print(f"ERROR: Negative balance prevented for seller {seller} on refund")
+               return True
 
         # 04 - buyer loses game price
 
