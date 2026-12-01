@@ -4,3 +4,6 @@ class Account:
         self._type = type
         self._username = username
         self._credit = credit
+        
+    def __eq__(self, other):
+        return self._username == other._username
