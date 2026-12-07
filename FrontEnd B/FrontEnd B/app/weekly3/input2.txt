@@ -1,0 +1,5 @@
+login
+buyer02
+addcredit
+10.49
+logout

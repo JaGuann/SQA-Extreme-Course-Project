@@ -1,0 +1,9 @@
+login
+admin01
+create
+newplayer
+sell-standard
+addcredit
+200
+newplayer
+logout

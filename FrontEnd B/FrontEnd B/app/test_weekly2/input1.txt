@@ -1,0 +1,6 @@
+login
+admin01
+addcredit
+40
+seller01
+logout
