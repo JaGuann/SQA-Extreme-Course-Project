@@ -1,34 +1,53 @@
+import os
 from Account import Account
 class Backend:
-    def __init__(self, user_accounts=None, available_games=None, games_collection=None):
+    def __init__(
+              self,
+              account_files = "",
+              available_games_files = "",
+              games_collection_file = "",
+              merged_transactions_files = "merged_transactions.txt",
+              daily_files=None,
+              user_accounts=None,
+              available_games=None,
+              games_collection=None           
+              ):
+
+        self._account_files = account_files
+        self._available_games_files = available_games_files
+        self._games_collection_file = games_collection_file 
+        self._merged_transactions_file = merged_transactions_files 
+        self._daily_files = daily_files if daily_files is not None else[]
+        
         self._user_accounts = user_accounts if user_accounts is not None else[]
         self._available_games = available_games if available_games is not None else[]
         self._games_collection = games_collection if games_collection is not None else[]
-        self._data_dir = "SQA-Extreme-Course-Project/Backend/Test/data"
+     #    self._data_dir = "Backend/Test/data"
+
+
 
     # Merge daily transaction files into merged_transaction.txt
-    def merge_daily_transactions(self):
-        daily_files = [
-             f"{self._data_dir}/daily1.txt",
-             f"{self._data_dir}/daily2.txt",
-            f"{self._data_dir}/daily3.txt",
-        ]
-        merged_file = f"{self._data_dir}/merged_transactions.txt"
+    def merge_daily_transactions(self, daily_files=None, merged_file=None):
+        files_to_merge = daily_files if daily_files is not None else self._daily_files
+        merged_target = merged_file if merged_file is not None else self._merged_transactions_file
 
         try:
-             with open(merged_file, "w") as out_f:
-                  for filepath in daily_files:
-                       try:
+             with open(merged_target, "w") as out_f:
+                  for filepath in files_to_merge:
+                            if not os.path.exists(filepath):
+                                 print(f"ERROR: Daily Transaction file not found: {filepath}")
+                                 continue
                             with open(filepath, "r") as in_f:
                                  for line in in_f:
                                       clean_line = line.rstrip("\n")
                                       # Individual END markers skipped until all files are merged
-                                      if clean_line.startswith("00") or clean_line.startswith("END") or not clean_line.strip():
+                                      if (clean_line.startswith("00") 
+                                          or clean_line.startswith("END") 
+                                          or not clean_line.strip()
+                                          ):
                                            continue
                                       out_f.write(clean_line + "\n")
-                       except FileNotFoundError:
-                            # Skip any daily file that is not present
-                            continue
+
                         # Write final end-of-session transaction line
                   out_f.write(f"{'00':<31}\n")
                   return True
@@ -44,7 +63,7 @@ class Backend:
         self._games_collection.clear()
                 # fileCA = "FrontEnd B/FrontEnd B/app/currentaccounts.txt"
         try: # opens the file and reads it this for currentaccounts.txt
-            with open(f"{self._data_dir}/currentaccounts.txt", "r") as f:
+            with open(self._account_files, "r") as f:
                 for line in f:
                     line = line.rstrip("\n")
                     if line.startswith("END") or not line.strip():
@@ -56,7 +75,7 @@ class Backend:
                     self._user_accounts.append(Account(acc_type, username, credit))
 
             # availablegames.txt
-            with open(f"{self._data_dir}/availablegames.txt", "r") as f:
+            with open(self._available_games_files, "r") as f:
                for line in f:
                     line = line.rstrip("\n")
                     if line.startswith("END") or not line.strip():
@@ -64,7 +83,7 @@ class Backend:
                     self._available_games.append(line)
 
             # gamescollection.txt
-            with open(f"{self._data_dir}/gamescollection.txt", "r") as f:
+            with open(self._games_collection_file, "r") as f:
                for line in f:
                     line = line.rstrip("\n")
                     if line.startswith("END") or not line.strip():
@@ -86,7 +105,7 @@ class Backend:
     # Applies all transactions from merged_transactions.txt to in-memory lines
     def apply_transactions(self):
           try:
-             with open(f"{self._data_dir}/merged_transactions.txt", "r") as f:
+             with open(self._merged_transactions_file, "r") as f:
                 for line in f:
                     line = line.rstrip("\n")
                     if not line.strip():
@@ -116,7 +135,7 @@ class Backend:
                          if acc:
                               self._user_accounts.remove(acc)
                          else:  
-                              print(f"ERROR: Account {username} not found for deletion.")
+                              print(f"ERROR: Account {username} not found for deletion in {line}")
 
                     # Sell - 03
                     elif code == "03":
@@ -149,6 +168,8 @@ class Backend:
                               # Format
                               col_entry = f"{game_name:<25}  {buyer:<15}"
                               self._games_collection.append(col_entry)
+                         else:
+                              print(f"ERROR: Invalid buyer/seller in buy transaction {line}")
 
                     # Refund - 05
                     elif code == "05":
@@ -176,7 +197,7 @@ class Backend:
                               print(f"ERROR: Account {username} not found for add-credit")
              return True
           except FileNotFoundError:
-               print(f"ERROR! {self._data_dir}/merged_transaction.txt not found")
+               print(f"ERROR! {self._merged_transactions_file} not found")
                return False
           except Exception as e:
                print(f"ERROR! Failed applying transaction: {e}") 
@@ -188,19 +209,19 @@ class Backend:
     def write_out_files(self):
         try: 
              # Write current user accounts
-             with open(f"{self._data_dir}/currentaccounts.txt", "w") as f:
+             with open(self._account_files, "w") as f:
                   for acc in self._user_accounts:
                     f.write(f"{acc._username:<15} {acc._type:<2} {acc._credit:09.2f}\n")
                   f.write("END\n")
 
              # write available games
-             with open(f"{self._data_dir}/availablegames.txt", "w") as f: 
+             with open(self._available_games_files, "w") as f: 
                   for game_line in self._available_games:
                        f.write(f"{game_line}\n")
                   f.write("END\n")
 
              # write game collection
-             with open(f"{self._data_dir}/gamescollection.txt", "w") as f:
+             with open(self._games_collection, "w") as f:
                   for col_line in self._games_collection:
                        f.write(f"{col_line}\n")
                   f.write("END\n")
@@ -213,48 +234,42 @@ class Backend:
 
     # Returns True if applying transaction would cause negative balance otherwise it is false
     def check_negative_balances(self, transaction):
-        parts = transaction.split()
-        if not parts:
-             return False
+     #    parts = transaction.split()
+     #    if not parts:
+     #         return False
 
-        code = parts[0]
+        code = transaction[0:2]
 
         # 05 - Seller lose credit
         if code == "05":
-             if len(parts) >= 4:
-                  seller = parts[2]
-                  amount = float(parts[3])
-             else:
-                  seller = transaction[19:34].strip()
-                  amount = float(transaction[35:44].strip())
+               seller = transaction[19:34].strip()
+               amount = float(transaction[35:44].strip())
+               seller_acc = self._find_account(seller)
 
-             seller_acc = self._find_account(seller)
-
-             if seller_acc and (seller_acc._credit - amount) < 0:
-               print(f"ERROR: Negative balance prevented for seller {seller} on refund")
-               return True
+               if seller_acc and (seller_acc._credit - amount) < 0:
+                    print(f"ERROR: Negative balance prevented for seller {seller} on refund")
+                    return True
 
         # 04 - buyer loses game price
 
         elif code == "04":
-             if len(parts) >= 4:
-                  game_name = parts[1]
-                  seller = parts[2]
-                  buyer = parts[3]
-             else:
-                  game_name = transaction[3:28].strip()
-                  seller = transaction[29:44].strip()
-                  buyer = transaction[45:60].strip()
-             buyer_acc = self._find_account(buyer)
-             price = 0.0
-             for game_line in self._available_games:
-                  if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
-                       price = float(game_line[43:49].strip())
-                       break
-             
-             if buyer_acc and (buyer_acc._credit - price) < 0:
-                  print(f"ERROR: Negative balance prevented for buyer {buyer} on purchase")
-                  return True
+               game_name = transaction[3:28].strip()
+               seller = transaction[29:44].strip()
+               buyer = transaction[45:60].strip()
+               buyer_acc = self._find_account(buyer) 
+
+               price = 0.0
+               for game_line in self._available_games:
+                    if (
+                         game_line[0:26].strip() == game_name 
+                         and game_line[27:42].strip() == seller):
+                         
+                         price = float(game_line[43:49].strip())
+                         break
+               
+               if buyer_acc and (buyer_acc._credit - price) < 0:
+                    print(f"ERROR: Negative balance prevented for buyer {buyer} on purchase")
+                    return True
           
         return False
     
