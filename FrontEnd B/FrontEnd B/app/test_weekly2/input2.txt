@@ -1,0 +1,6 @@
+login
+seller01
+sell
+PEAK
+10.49
+logout

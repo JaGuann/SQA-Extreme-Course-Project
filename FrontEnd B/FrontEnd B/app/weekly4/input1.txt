@@ -1,0 +1,6 @@
+login
+buyer02
+buy
+PEAK
+seller02
+logout
