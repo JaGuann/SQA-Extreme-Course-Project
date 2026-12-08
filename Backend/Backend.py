@@ -144,8 +144,8 @@ class Backend:
                     # Sell - 03
                     elif code == "03":
                          game_name = line[3:29].strip()
-                         seller = line[29:45].strip()
-                         price = float(line[45:52].strip())
+                         seller = line[30:45].strip()
+                         price = float(line[46:52].strip())
                         # format for selling available game
                          entry = f"{game_name:<26}  {seller:<15} {price:06.2f}"
                          self._available_games.append(entry)
@@ -153,8 +153,8 @@ class Backend:
                     # Buy - 04
                     elif code == "04":
                          game_name = line[3:29].strip()
-                         seller = line[29:45].strip()
-                         buyer = line[45:61].strip()
+                         seller = line[30:45].strip()
+                         buyer = line[46:61].strip()
 
                          buyer_acc = self._find_account(buyer)
                          seller_acc = self._find_account(seller)
@@ -170,7 +170,7 @@ class Backend:
                               seller_acc._credit = min(999999.00, seller_acc._credit + price)
 
                               # Format
-                              col_entry = f"{game_name:<25}  {buyer:<15}"
+                              col_entry = f"{game_name:<26}  {buyer:<15}"
                               self._games_collection.append(col_entry)
                          else:
                               print(f"ERROR: Invalid buyer/seller in buy transaction {line}")
@@ -258,8 +258,8 @@ class Backend:
 
         elif code == "04":
                game_name = transaction[3:29].strip()
-               seller = transaction[29:45].strip()
-               buyer = transaction[45:61].strip()
+               seller = transaction[30:45].strip()
+               buyer = transaction[46:61].strip()
                buyer_acc = self._find_account(buyer) 
 
                price = 0.0
