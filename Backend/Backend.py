@@ -147,7 +147,7 @@ class Backend:
                          seller = line[30:45].strip()
                          price = float(line[46:52].strip())
                         # format for selling available game
-                         entry = f"{game_name:<26}  {seller:<15} {price:06.2f}"
+                         entry = f"{game_name:<26} {seller:<15} {price:06.2f}"
                          self._available_games.append(entry)
 
                     # Buy - 04
@@ -170,7 +170,7 @@ class Backend:
                               seller_acc._credit = min(999999.00, seller_acc._credit + price)
 
                               # Format
-                              col_entry = f"{game_name:<26}  {buyer:<15}"
+                              col_entry = f"{game_name:<26} {buyer:<15}"
                               self._games_collection.append(col_entry)
                          else:
                               print(f"ERROR: Invalid buyer/seller in buy transaction {line}")

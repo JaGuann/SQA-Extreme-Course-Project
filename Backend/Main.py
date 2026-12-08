@@ -9,7 +9,7 @@ def main():
          available_games_file = sys.argv[2].strip()
          games_collection_file = sys.argv[3].strip()
          daily_input = sys.argv[4].strip()
-         merged_file = sys.argv[5].strip() if len(sys.argv) >= 6 and sys.argv[5].strip() else "merged_trasactions.txt"
+         merged_file = sys.argv[5].strip() if len(sys.argv) >= 6 and sys.argv[5].strip() else "merged_transactions.txt"
     else: 
         account_file = input("Enter Current User Accounts file path: ").strip()
         available_games_file = input("Enter Available Games file path: ").strip()
