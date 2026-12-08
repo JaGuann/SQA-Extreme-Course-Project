@@ -13,13 +13,13 @@ def main():
     ).strip()
 
     if not merged_file:
-        merged_file = "merged_tranactions.txt"
+        merged_file = "merged_transactions.txt"
 
     daily_files = [p.strip() for p in daily_input.split(",") if p.strip()]
 
     backend = Backend(
         account_files=account_file,
-        available_games_file=available_games_file,
+        available_games_files=available_games_file,
         games_collection_file=games_collection_file,
         merged_transactions_files=merged_file,
         daily_files=daily_files

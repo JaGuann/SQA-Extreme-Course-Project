@@ -134,23 +134,27 @@ class Backend:
                          acc = self._find_account(username)
                          if acc:
                               self._user_accounts.remove(acc)
+                              self._available_games = [
+                                   g for g in self._available_games
+                                   if g[27:42].strip() != username
+                              ]
                          else:  
                               print(f"ERROR: Account {username} not found for deletion in {line}")
 
                     # Sell - 03
                     elif code == "03":
-                         game_name = line[3:28].strip()
-                         seller = line[29:44].strip()
-                         price = float(line[45:51].strip())
+                         game_name = line[3:29].strip()
+                         seller = line[29:45].strip()
+                         price = float(line[45:52].strip())
                         # format for selling available game
-                         entry = f"{game_name:<25}  {seller:<15} {price:06.2f}"
+                         entry = f"{game_name:<26}  {seller:<15} {price:06.2f}"
                          self._available_games.append(entry)
 
                     # Buy - 04
                     elif code == "04":
-                         game_name = line[3:28].strip()
-                         seller = line[29:44].strip()
-                         buyer = line[45:60].strip()
+                         game_name = line[3:29].strip()
+                         seller = line[29:45].strip()
+                         buyer = line[45:61].strip()
 
                          buyer_acc = self._find_account(buyer)
                          seller_acc = self._find_account(seller)
@@ -158,7 +162,7 @@ class Backend:
                          # find price of game from available games
                          price = 0.0
                          for game_line in self._available_games:
-                              if game_line[0:25].strip() == game_name and game_line[27:42].strip() == seller:
+                              if game_line[0:26].strip() == game_name and game_line[27:42].strip() == seller:
                                    price = float(game_line[43:49].strip())
                                    break
                          if buyer_acc and seller_acc:
@@ -221,7 +225,7 @@ class Backend:
                   f.write("END\n")
 
              # write game collection
-             with open(self._games_collection, "w") as f:
+             with open(self._games_collection_file, "w") as f:
                   for col_line in self._games_collection:
                        f.write(f"{col_line}\n")
                   f.write("END\n")
@@ -253,9 +257,9 @@ class Backend:
         # 04 - buyer loses game price
 
         elif code == "04":
-               game_name = transaction[3:28].strip()
-               seller = transaction[29:44].strip()
-               buyer = transaction[45:60].strip()
+               game_name = transaction[3:29].strip()
+               seller = transaction[29:45].strip()
+               buyer = transaction[45:61].strip()
                buyer_acc = self._find_account(buyer) 
 
                price = 0.0
@@ -263,7 +267,7 @@ class Backend:
                     if (
                          game_line[0:26].strip() == game_name 
                          and game_line[27:42].strip() == seller):
-                         
+
                          price = float(game_line[43:49].strip())
                          break
                
