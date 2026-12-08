@@ -1,6 +1,0 @@
-login
-buyer01
-buy
-Spiderman
-fulluser
-logout
